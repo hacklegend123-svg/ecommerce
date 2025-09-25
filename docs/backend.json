@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "JobSeekerProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobSeekerProfile",
+      "type": "object",
+      "description": "Represents a job seeker's profile with their personal information, skills, and experience.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Job Seeker Profile entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The job seeker's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The job seeker's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The job seeker's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The job seeker's phone number."
+        },
+        "location": {
+          "type": "string",
+          "description": "The job seeker's preferred location for jobs."
+        },
+        "skills": {
+          "type": "array",
+          "description": "An array of skills possessed by the job seeker.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "experience": {
+          "type": "string",
+          "description": "A summary of the job seeker's work experience."
+        },
+        "resumeUrl": {
+          "type": "string",
+          "description": "URL to the job seeker's resume.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "skills"
+      ]
+    },
+    "JobPosterProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobPosterProfile",
+      "type": "object",
+      "description": "Represents a job poster's (employer) profile with their company information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Job Poster Profile entity."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The name of the company posting the jobs."
+        },
+        "companyDescription": {
+          "type": "string",
+          "description": "A description of the company."
+        },
+        "email": {
+          "type": "string",
+          "description": "The company's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The company's phone number."
+        },
+        "location": {
+          "type": "string",
+          "description": "The company's location."
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "URL to the company's website.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "companyName",
+        "email"
+      ]
+    },
+    "JobPosting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobPosting",
+      "type": "object",
+      "description": "Represents a job posting created by a job poster.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Job Posting entity."
+        },
+        "jobPosterId": {
+          "type": "string",
+          "description": "Reference to JobPosterProfile. (Relationship: JobPosterProfile 1:N JobPosting)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the job posting."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the job duties and responsibilities."
+        },
+        "requirements": {
+          "type": "string",
+          "description": "The required skills and experience for the job."
+        },
+        "compensation": {
+          "type": "string",
+          "description": "The compensation offered for the job."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the job."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of job (e.g., full-time, part-time, contract)."
+        },
+        "postedDate": {
+          "type": "string",
+          "description": "The date the job was posted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "jobPosterId",
+        "title",
+        "description",
+        "requirements",
+        "compensation",
+        "location",
+        "type",
+        "postedDate"
+      ]
+    },
+    "JobApplication": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobApplication",
+      "type": "object",
+      "description": "Represents a job application submitted by a job seeker for a job posting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Job Application entity."
+        },
+        "jobSeekerId": {
+          "type": "string",
+          "description": "Reference to JobSeekerProfile. (Relationship: JobSeekerProfile 1:N JobApplication)"
+        },
+        "jobPostingId": {
+          "type": "string",
+          "description": "Reference to JobPosting. (Relationship: JobPosting 1:N JobApplication)"
+        },
+        "applicationDate": {
+          "type": "string",
+          "description": "The date the application was submitted.",
+          "format": "date-time"
+        },
+        "coverLetter": {
+          "type": "string",
+          "description": "The cover letter submitted with the application."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the application (e.g., submitted, reviewed, interviewed, rejected, hired)."
+        }
+      },
+      "required": [
+        "id",
+        "jobSeekerId",
+        "jobPostingId",
+        "applicationDate",
+        "status"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/job_seeker_profiles/{jobSeekerId}",
+        "definition": {
+          "entityName": "JobSeekerProfile",
+          "schema": {
+            "$ref": "#/backend/entities/JobSeekerProfile"
+          },
+          "description": "Stores job seeker profiles.  Secured by user ID. Allows job seekers to manage their own profiles.",
+          "params": [
+            {
+              "name": "jobSeekerId",
+              "description": "The unique identifier of the job seeker."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/job_poster_profiles/{jobPosterId}",
+        "definition": {
+          "entityName": "JobPosterProfile",
+          "schema": {
+            "$ref": "#/backend/entities/JobPosterProfile"
+          },
+          "description": "Stores job poster profiles. Secured by user ID. Allows job posters to manage their own profiles.",
+          "params": [
+            {
+              "name": "jobPosterId",
+              "description": "The unique identifier of the job poster."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/job_postings/{jobPostingId}",
+        "definition": {
+          "entityName": "JobPosting",
+          "schema": {
+            "$ref": "#/backend/entities/JobPosting"
+          },
+          "description": "Stores job postings. Each job posting includes the `jobPosterId` to identify the job poster.",
+          "params": [
+            {
+              "name": "jobPostingId",
+              "description": "The unique identifier of the job posting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/job_seeker_profiles/{jobSeekerId}/job_applications/{jobApplicationId}",
+        "definition": {
+          "entityName": "JobApplication",
+          "schema": {
+            "$ref": "#/backend/entities/JobApplication"
+          },
+          "description": "Stores job applications submitted by a job seeker. Scoped under the job seeker's profile.",
+          "params": [
+            {
+              "name": "jobSeekerId",
+              "description": "The unique identifier of the job seeker."
+            },
+            {
+              "name": "jobApplicationId",
+              "description": "The unique identifier of the job application."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support a job marketplace application, 'BizConnect,' focusing on clarity, security, and scalability. The structure prioritizes authorization independence by denormalizing necessary data, enabling robust security rules without relying on hierarchical `get()` calls. Segregation of data based on access patterns is also implemented to streamline security rules and ensure efficient querying.\n\nJobSeekerProfile and JobPosterProfile are stored in separate user-scoped collections (`/job_seeker_profiles/{jobSeekerId}` and `/job_poster_profiles/{jobPosterId}`) to enforce strict ownership. This allows users to only access their own profiles.\n\nJob postings are stored in a dedicated collection (`/job_postings/{jobPostingId}`). The `jobPosterId` field in the JobPosting entity links it to the creator. This approach simplifies querying job postings by the poster.\n\nJob applications are stored in a user-scoped collection under the respective job seeker's profile (`/job_seeker_profiles/{jobSeekerId}/job_applications/{jobApplicationId}`). This makes it straightforward to retrieve applications submitted by a specific job seeker.\n\nThe `JobPosting.jobPosterId` is denormalized to support efficient queries, as well as being present in the application documents. This structure allows for listing all job applications related to a specific `JobPosting` without requiring a collection group query.\n\nThis design ensures Authorization Independence by avoiding the need for `get()` calls in security rules. By placing documents under the user's ID, we guarantee that only the authenticated user can read/write their data. List operations are secured by scoping them to the user's ID."
+  }
+}
