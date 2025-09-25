@@ -6,7 +6,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -28,6 +27,7 @@ import {
   signInWithPopup,
 } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
+import Image from 'next/image';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -136,8 +136,8 @@ export default function LoginPage() {
   };
   
   const RoleSelector = () => (
-    <div className="space-y-2">
-      <Label>I am a...</Label>
+    <div className="space-y-3">
+      <Label className="text-base">I am a...</Label>
       <RadioGroup
         defaultValue="jobSeeker"
         className="flex gap-4"
@@ -146,162 +146,129 @@ export default function LoginPage() {
       >
         <div className="flex items-center space-x-2">
           <RadioGroupItem value="jobSeeker" id="r1" />
-          <Label htmlFor="r1">Job Seeker</Label>
+          <Label htmlFor="r1" className="font-normal cursor-pointer">Job Seeker</Label>
         </div>
         <div className="flex items-center space-x-2">
           <RadioGroupItem value="jobPoster" id="r2" />
-          <Label htmlFor="r2">Job Poster</Label>
+          <Label htmlFor="r2" className="font-normal cursor-pointer">Job Poster</Label>
         </div>
       </RadioGroup>
     </div>
   );
+  
+  const AuthForm = ({ isSignUp = false }: { isSignUp?: boolean }) => {
+    const title = isSignUp ? "Create an account" : "Welcome back";
+    const description = isSignUp ? "Enter your details below to get started." : "Sign in to access your dashboard.";
+    const buttonText = isSignUp ? "Sign Up" : "Sign In";
+    const actionHandler = isSignUp ? handleSignUp : handleSignIn;
+    
+    return (
+      <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-md space-y-8">
+          <div>
+            <div className="mx-auto h-12 w-auto">
+              <Logo />
+            </div>
+            <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-accent">{title}</h2>
+            <p className="mt-2 text-center text-sm text-muted-foreground">{description}</p>
+          </div>
+          
+          <Card className="border-0 shadow-none sm:border sm:shadow-sm">
+            <CardContent className="space-y-6 pt-6">
+                <RoleSelector />
+                
+                <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-background px-2 text-muted-foreground">
+                            {isSignUp ? 'Sign up with' : 'Sign in with'}
+                        </span>
+                    </div>
+                </div>
 
+                <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
+                    <GoogleIcon className="mr-2 h-5 w-5" />
+                    Google
+                </Button>
+
+                <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-background px-2 text-muted-foreground">
+                            Or continue with email
+                        </span>
+                    </div>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                      <Label htmlFor={`email-${isSignUp ? 'signup' : 'signin'}`}>Email address</Label>
+                      <Input
+                          id={`email-${isSignUp ? 'signup' : 'signin'}`}
+                          type="email"
+                          placeholder="name@example.com"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                      />
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor={`password-${isSignUp ? 'signup' : 'signin'}`}>Password</Label>
+                      <Input
+                          id={`password-${isSignUp ? 'signup' : 'signin'}`}
+                          type="password"
+                          required
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                      />
+                  </div>
+                </div>
+
+                <Button className="w-full" onClick={actionHandler}>
+                  {buttonText}
+                </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <div className="absolute top-8 left-8">
-        <Logo />
+    <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
+      <div className="flex items-center justify-center">
+        <Tabs defaultValue="sign-in" className="mx-auto w-full max-w-md sm:max-w-sm">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="sign-in">Sign In</TabsTrigger>
+            <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
+          </TabsList>
+          <TabsContent value="sign-in">
+            <AuthForm />
+          </TabsContent>
+          <TabsContent value="sign-up">
+            <AuthForm isSignUp />
+          </TabsContent>
+        </Tabs>
       </div>
-      <Tabs defaultValue="sign-in" className="w-[400px]">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="sign-in">Sign In</TabsTrigger>
-          <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
-        </TabsList>
-        <TabsContent value="sign-in">
-          <Card>
-            <CardHeader>
-              <CardTitle>Sign In</CardTitle>
-              <CardDescription>
-                Welcome back! Sign in to your account.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-               <RoleSelector />
-               <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
-                    Sign in with
-                  </span>
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={handleGoogleSignIn}
-              >
-                <GoogleIcon className="mr-2 h-5 w-5" />
-                Google
-              </Button>
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
-                    Or continue with
-                  </span>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email-signin">Email</Label>
-                <Input
-                  id="email-signin"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password-signin">Password</Label>
-                <Input
-                  id="password-signin"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button className="w-full" onClick={handleSignIn}>
-                Sign In
-              </Button>
-            </CardFooter>
-          </Card>
-        </TabsContent>
-        <TabsContent value="sign-up">
-          <Card>
-            <CardHeader>
-              <CardTitle>Sign Up</CardTitle>
-              <CardDescription>
-                Create an account to get started.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <RoleSelector />
-               <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
-                    Sign up with
-                  </span>
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={handleGoogleSignIn}
-              >
-                <GoogleIcon className="mr-2 h-5 w-5" />
-                Google
-              </Button>
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
-                    Or continue with
-                  </span>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email-signup">Email</Label>
-                <Input
-                  id="email-signup"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password-signup">Password</Label>
-                <Input
-                  id="password-signup"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button className="w-full" onClick={handleSignUp}>
-                Sign Up
-              </Button>
-            </CardFooter>
-          </Card>
-        </TabsContent>
-      </Tabs>
+      <div className="hidden bg-muted lg:block relative">
+        <Image
+          src="https://picsum.photos/seed/job-market/1200/1800"
+          alt="Image"
+          width="1200"
+          height="1800"
+          data-ai-hint="business people meeting"
+          className="h-full w-full object-cover dark:brightness-[0.3]"
+        />
+         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+         <div className="absolute bottom-8 left-8 right-8 text-white">
+            <h3 className="font-headline text-3xl font-bold">Connect with Opportunity</h3>
+            <p className="mt-2 text-lg text-white/80">Your next career move or star candidate is just a click away.</p>
+         </div>
+      </div>
     </div>
   );
 }
