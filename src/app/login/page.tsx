@@ -103,7 +103,7 @@ export default function LoginPage() {
       if (user && additionalInfo?.isNewUser) {
         await createProfile(user.uid, user.email, userType, user.displayName);
       }
-      router.push('/');
+      router.push('/home');
     } catch (error) {
       console.error('Google sign in error', error);
     }
@@ -146,7 +146,7 @@ export default function LoginPage() {
         if (user) {
           await createProfile(user.uid, user.email, userType);
         }
-        router.push('/');
+        router.push('/home');
       } catch (error) {
         console.error('Sign up error', error);
       }
@@ -154,7 +154,7 @@ export default function LoginPage() {
 
     const handleSignIn = () => {
       initiateEmailSignIn(auth, email, password);
-      router.push('/');
+      router.push('/home');
     };
 
     const title = isSignUp ? "Create an account" : "Welcome back";
@@ -164,7 +164,7 @@ export default function LoginPage() {
     
     return (
       <div className="flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md space-y-6">
+        <div className="w-full max-w-md space-y-4">
           <div>
             <div className="mx-auto h-12 w-auto">
               <Logo />
