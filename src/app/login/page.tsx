@@ -59,35 +59,9 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [userType, setUserType] = useState('jobSeeker');
   const auth = useAuth();
   const firestore = useFirestore();
   const router = useRouter();
-
-  const handleSignUp = async () => {
-    try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      const user = userCredential.user;
-
-      if (user) {
-        await createProfile(user.uid, user.email, userType);
-      }
-      router.push('/');
-    } catch (error) {
-      console.error('Sign up error', error);
-    }
-  };
-
-  const handleSignIn = () => {
-    initiateEmailSignIn(auth, email, password);
-    router.push('/');
-  };
 
   const createProfile = async (uid: string, email: string | null, type: string, displayName?: string | null) => {
       const [firstName, ...lastName] = displayName?.split(' ') ?? ['', ''];
@@ -119,7 +93,7 @@ export default function LoginPage() {
       }
   }
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (userType: 'jobSeeker' | 'jobPoster') => {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
@@ -135,14 +109,13 @@ export default function LoginPage() {
     }
   };
   
-  const RoleSelector = () => (
+  const RoleSelector = ({ value, onValueChange }: { value: string, onValueChange: (value: string) => void }) => (
     <div className="space-y-3">
       <Label className="text-base">I am a...</Label>
       <RadioGroup
-        defaultValue="jobSeeker"
+        value={value}
+        onValueChange={onValueChange}
         className="flex gap-4"
-        onValueChange={setUserType}
-        value={userType}
       >
         <div className="flex items-center space-x-2">
           <RadioGroupItem value="jobSeeker" id="r1" />
@@ -157,6 +130,33 @@ export default function LoginPage() {
   );
   
   const AuthForm = ({ isSignUp = false }: { isSignUp?: boolean }) => {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [userType, setUserType] = useState('jobSeeker');
+
+    const handleSignUp = async () => {
+      try {
+        const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+        const user = userCredential.user;
+
+        if (user) {
+          await createProfile(user.uid, user.email, userType);
+        }
+        router.push('/');
+      } catch (error) {
+        console.error('Sign up error', error);
+      }
+    };
+
+    const handleSignIn = () => {
+      initiateEmailSignIn(auth, email, password);
+      router.push('/');
+    };
+
     const title = isSignUp ? "Create an account" : "Welcome back";
     const description = isSignUp ? "Enter your details below to get started." : "Sign in to access your dashboard.";
     const buttonText = isSignUp ? "Sign Up" : "Sign In";
@@ -175,7 +175,7 @@ export default function LoginPage() {
           
           <Card className="border-0 shadow-none sm:border sm:shadow-sm">
             <CardContent className="space-y-6 pt-6">
-                <RoleSelector />
+                <RoleSelector value={userType} onValueChange={setUserType} />
                 
                 <div className="relative">
                     <div className="absolute inset-0 flex items-center">
@@ -188,7 +188,7 @@ export default function LoginPage() {
                     </div>
                 </div>
 
-                <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
+                <Button variant="outline" className="w-full" onClick={() => handleGoogleSignIn(userType as 'jobSeeker' | 'jobPoster')}>
                     <GoogleIcon className="mr-2 h-5 w-5" />
                     Google
                 </Button>
