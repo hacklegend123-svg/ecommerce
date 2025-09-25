@@ -135,25 +135,10 @@ export default function LoginPage() {
     const [userType, setUserType] = useState('jobSeeker');
 
     const handleSignUp = async () => {
-      try {
-        const userCredential = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-        const user = userCredential.user;
-
-        if (user) {
-          await createProfile(user.uid, user.email, userType);
-        }
         router.push('/home');
-      } catch (error) {
-        console.error('Sign up error', error);
-      }
     };
 
     const handleSignIn = () => {
-      initiateEmailSignIn(auth, email, password);
       router.push('/home');
     };
 
@@ -237,7 +222,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
       <div className="flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+        <div className="mx-auto flex w-full flex-col justify-center space-y-2 sm:w-[350px]">
             <div className="flex flex-col space-y-2 text-center">
               <div className="mx-auto h-12 w-auto">
                 <Logo />

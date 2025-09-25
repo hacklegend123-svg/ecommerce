@@ -8,15 +8,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router]);
+  // useEffect(() => {
+  //   if (!isUserLoading && !user) {
+  //     router.push('/login');
+  //   }
+  // }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) {
-    return <div>Loading...</div>;
-  }
+  // if (isUserLoading || !user) {
+  //   return <div>Loading...</div>;
+  // }
 
   return (
     <div className="flex min-h-screen flex-col">
