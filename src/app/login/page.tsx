@@ -163,18 +163,13 @@ export default function LoginPage() {
     const actionHandler = isSignUp ? handleSignUp : handleSignIn;
     
     return (
-      <div className="flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md space-y-4">
-          <div>
-            <div className="mx-auto h-12 w-auto">
-              <Logo />
+        <div className="space-y-4">
+            <div>
+                <h2 className="text-2xl font-bold tracking-tight text-accent">{title}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             </div>
-            <h2 className="mt-4 text-center text-3xl font-bold tracking-tight text-accent">{title}</h2>
-            <p className="mt-2 text-center text-sm text-muted-foreground">{description}</p>
-          </div>
           
-          <Card className="border-0 shadow-none sm:border sm:shadow-sm">
-            <CardContent className="space-y-4 pt-6">
+            <div className="space-y-4">
                 <RoleSelector value={userType} onValueChange={setUserType} />
                 
                 <div className="relative">
@@ -182,7 +177,7 @@ export default function LoginPage() {
                         <span className="w-full border-t" />
                     </div>
                     <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-background px-2 text-muted-foreground">
+                        <span className="bg-card px-2 text-muted-foreground">
                             {isSignUp ? 'Sign up with' : 'Sign in with'}
                         </span>
                     </div>
@@ -198,7 +193,7 @@ export default function LoginPage() {
                         <span className="w-full border-t" />
                     </div>
                     <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-background px-2 text-muted-foreground">
+                        <span className="bg-card px-2 text-muted-foreground">
                             Or continue with email
                         </span>
                     </div>
@@ -231,10 +226,8 @@ export default function LoginPage() {
                 <Button className="w-full" onClick={actionHandler}>
                   {buttonText}
                 </Button>
-            </CardContent>
-          </Card>
+            </div>
         </div>
-      </div>
     );
   };
 
@@ -243,19 +236,34 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
-      <div className="flex items-center justify-center">
-        <Tabs defaultValue="sign-in" className="mx-auto w-full max-w-md sm:max-w-sm">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="sign-in">Sign In</TabsTrigger>
-            <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
-          </TabsList>
-          <TabsContent value="sign-in">
-            <SignInForm />
-          </TabsContent>
-          <TabsContent value="sign-up">
-            <SignUpForm />
-          </TabsContent>
-        </Tabs>
+      <div className="flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+            <div className="flex flex-col space-y-2 text-center">
+              <div className="mx-auto h-12 w-auto">
+                <Logo />
+              </div>
+            </div>
+            <Tabs defaultValue="sign-in" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="sign-in">Sign In</TabsTrigger>
+                <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
+            </TabsList>
+            <TabsContent value="sign-in">
+                <Card className="border-0 shadow-none">
+                    <CardContent className="pt-6">
+                        <SignInForm />
+                    </CardContent>
+                </Card>
+            </TabsContent>
+            <TabsContent value="sign-up">
+                <Card className="border-0 shadow-none">
+                    <CardContent className="pt-6">
+                        <SignUpForm />
+                    </CardContent>
+                </Card>
+            </TabsContent>
+            </Tabs>
+        </div>
       </div>
       <div className="hidden bg-muted lg:block relative">
         <Image
