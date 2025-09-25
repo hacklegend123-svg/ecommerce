@@ -110,8 +110,8 @@ export default function LoginPage() {
   };
   
   const RoleSelector = ({ value, onValueChange }: { value: string, onValueChange: (value: string) => void }) => (
-    <div className="space-y-3">
-      <Label className="text-base">I am a...</Label>
+    <div className="space-y-2">
+      <Label>I am a...</Label>
       <RadioGroup
         value={value}
         onValueChange={onValueChange}
@@ -163,18 +163,18 @@ export default function LoginPage() {
     const actionHandler = isSignUp ? handleSignUp : handleSignIn;
     
     return (
-      <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md space-y-8">
+      <div className="flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-md space-y-6">
           <div>
             <div className="mx-auto h-12 w-auto">
               <Logo />
             </div>
-            <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-accent">{title}</h2>
+            <h2 className="mt-4 text-center text-3xl font-bold tracking-tight text-accent">{title}</h2>
             <p className="mt-2 text-center text-sm text-muted-foreground">{description}</p>
           </div>
           
           <Card className="border-0 shadow-none sm:border sm:shadow-sm">
-            <CardContent className="space-y-6 pt-6">
+            <CardContent className="space-y-4 pt-6">
                 <RoleSelector value={userType} onValueChange={setUserType} />
                 
                 <div className="relative">
@@ -238,6 +238,9 @@ export default function LoginPage() {
     );
   };
 
+  const SignInForm = () => <AuthForm />;
+  const SignUpForm = () => <AuthForm isSignUp />;
+
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
       <div className="flex items-center justify-center">
@@ -247,10 +250,10 @@ export default function LoginPage() {
             <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
           </TabsList>
           <TabsContent value="sign-in">
-            <AuthForm />
+            <SignInForm />
           </TabsContent>
           <TabsContent value="sign-up">
-            <AuthForm isSignUp />
+            <SignUpForm />
           </TabsContent>
         </Tabs>
       </div>
