@@ -1,8 +1,13 @@
+'use client';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { Logo } from "@/components/logo";
 import { UserNav } from "@/components/user-nav";
 import { Home, Briefcase, Users, Bot, User as UserIcon, Settings } from "lucide-react";
 import Link from 'next/link';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+
 
 const navItems = [
   { href: "/dashboard", icon: Home, label: "Overview" },
@@ -17,6 +22,19 @@ const bottomNavItems = [
 ]
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return <div>Loading...</div>;
+  }
+  
   return (
     <SidebarProvider>
       <div className="flex min-h-screen flex-col bg-background">
